@@ -21,10 +21,8 @@ int wmain(int argc, wchar_t* argv[])
     PrintArguments();
 
 #ifdef VERSION1
-	InjectDllv1(g_dwProcessId, g_pwszDllPath);
+    return InjectDllv1(g_dwProcessId, g_pwszDllPath) ? 0 : 1;
 #else
-	InjectDllv2(g_dwProcessId, g_pwszDllPath);
+    return InjectDllv2(g_dwProcessId, g_pwszDllPath);
 #endif
-
-    return 0;
 }

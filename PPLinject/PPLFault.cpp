@@ -441,16 +441,30 @@ bool SpawnPPL()
 
     PrintDebug(L"SpawnPPL: Waiting for child process to finish.\n");
 
+    bool bSuccess = false;
+    DWORD dwExitCode = 1;
     dwResult = WaitForSingleObject(pi.hProcess, 5 * 1000);
     if (WAIT_OBJECT_0 != dwResult)
     {
         PrintVerbose(L"SpawnPPL: WaitForSingleObject returned %u.  Expected WAIT_OBJECT_0.  GLE: %u\n", dwResult, GetLastError());
     }
+    else if (!GetExitCodeProcess(pi.hProcess, &dwExitCode))
+    {
+        PrintVerbose(L"SpawnPPL: GetExitCodeProcess failed with GLE: %u\n", GetLastError());
+    }
+    else if (dwExitCode != 0)
+    {
+        PrintVerbose(L"SpawnPPL: Child process exited with status 0x%08x\n", dwExitCode);
+    }
+    else
+    {
+        bSuccess = true;
+    }
 
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
 
-    return true;
+    return bSuccess;
 }
 
 // Is this a valid PID?
